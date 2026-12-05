@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Asistencia</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 380px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 0.4rem;
+      color: #1e293b;
+    }
+    p.sub {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin: 0 0 1.4rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .msg {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      text-align: center;
+      font-weight: 500;
+    }
+    .ok { color: #15803d; }
+    .err { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Control de Asistencia</h1>
+    <p class="sub">Registra tu entrada de forma privada.</p>
+
+    <form id="asistenciaForm">
+      <label for="nombre">Nombre completo</label>
+      <input type="text" id="nombre" name="nombre" required placeholder="Ej. Ana López" />
+
+      <label for="asistio">Estado</label>
+      <select id="asistio" name="asistio">
+        <option value="Sí" selected>Sí (Asistió)</option>
+        <option value="Justificado">Justificado</option>
+      </select>
+
+      <button type="submit" id="btnEnviar">Registrar asistencia</button>
+    </form>
+
+    <div id="mensaje" class="msg"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZHhwnowv5K8zLjvupRyVMqkDWKtUf_qxnCpVYIWwLa7qnHYJ6_ift_HgGYD5-Prma/exec';
+
+    const form = document.getElementById('asistenciaForm');
+    const btn = document.getElementById('btnEnviar');
+    const msg = document.getElementById('mensaje');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      msg.textContent = '';
+      msg.className = 'msg';
+
+      const payload = {
+        nombre: document.getElementById('nombre').value.trim(),
+        asistio: document.getElementById('asistio').value
+      };
+
+      try {
+        // mode: 'no-cors' evita bloqueos CORS con Apps Script al enviar POST desde otro dominio
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        msg.textContent = '¡Listo! Tu asistencia quedó registrada.';
+        msg.classList.add('ok');
+        form.reset();
+      } catch (error) {
+        msg.textContent = 'Hubo un problema al enviar. Intenta de nuevo.';
+        msg.classList.add('err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Registrar asistencia';
+      }
+    });
+  </script>
+</body>
+</html>
