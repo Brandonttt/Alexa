@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Registro de Asistencia</title>
+  <title>Control de Asistencia</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -39,7 +39,7 @@
       color: #334155;
       margin-bottom: 0.35rem;
     }
-    input, select, button {
+    input, button {
       width: 100%;
       padding: 0.65rem 0.75rem;
       border-radius: 8px;
@@ -79,12 +79,6 @@
       <label for="nombre">Nombre completo</label>
       <input type="text" id="nombre" name="nombre" required placeholder="Ej. Ana López" />
 
-      <label for="asistio">Estado</label>
-      <select id="asistio" name="asistio">
-        <option value="Sí" selected>Sí (Asistió)</option>
-        <option value="Justificado">Justificado</option>
-      </select>
-
       <button type="submit" id="btnEnviar">Registrar asistencia</button>
     </form>
 
@@ -92,7 +86,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZHhwnowv5K8zLjvupRyVMqkDWKtUf_qxnCpVYIWwLa7qnHYJ6_ift_HgGYD5-Prma/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzqlD1SG5U3us4F1ewLKTanU53aMWPFJdODLHi0ZhkuGKfKXPwgT6HrebpCvF3vKaAu/exec';
 
     const form = document.getElementById('asistenciaForm');
     const btn = document.getElementById('btnEnviar');
@@ -106,16 +100,14 @@
       msg.className = 'msg';
 
       const payload = {
-        nombre: document.getElementById('nombre').value.trim(),
-        asistio: document.getElementById('asistio').value
+        nombre: document.getElementById('nombre').value.trim()
       };
 
       try {
-        // mode: 'no-cors' evita bloqueos CORS con Apps Script al enviar POST desde otro dominio
         await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
 
